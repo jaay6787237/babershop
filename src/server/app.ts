@@ -15,8 +15,8 @@ import {
   hasDuplicateSlot,
   validateBarberStatus,
   validateRating,
-} from '../domain/barbershop';
-import { isPostgresConfigured, pgGetBootstrap, pgHandleAjax } from './postgresStore';
+} from '../domain/barbershop.js';
+import { isPostgresConfigured, pgGetBootstrap, pgHandleAjax } from './postgresStore.js';
 
 const DATA_DIR = process.env.VERCEL
   ? path.join('/tmp', 'heritage-barber-data')
@@ -139,9 +139,16 @@ export function createApp(): express.Express {
   const app = express();
   app.use(express.json());
 
-  const db = loadDatabase();
+  let cachedJsonDb: BarbershopDatabase | null = null;
+  const getDb = (): BarbershopDatabase => {
+    if (!cachedJsonDb) {
+      cachedJsonDb = loadDatabase();
+    }
+    return cachedJsonDb;
+  };
 
   const ensureTodaySlots = () => {
+    const db = getDb();
     const today = getLocalDateOffset(0);
     const tomorrow = getLocalDateOffset(1);
     const defaultSlots = [
@@ -177,7 +184,6 @@ export function createApp(): express.Express {
     }
     if (changed) saveDatabase(db);
   };
-  ensureTodaySlots();
 
   app.get('/api/bootstrap', async (_req, res) => {
     try {
@@ -185,6 +191,7 @@ export function createApp(): express.Express {
         const pgPayload = await pgGetBootstrap();
         return res.json(pgPayload);
       }
+      const db = getDb();
       ensureTodaySlots();
       return res.json({
         success: true,
@@ -214,6 +221,7 @@ export function createApp(): express.Express {
         const result = await pgHandleAjax(action, payload);
         return res.status(result.status).json(result.body);
       }
+      const db = getDb();
       switch (action) {
         case 'cek_jadwal': {
           const idBarber = Number(payload.id_barber ?? 0);

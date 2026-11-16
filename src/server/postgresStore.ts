@@ -9,7 +9,7 @@ import {
   getLocalDateOffset,
   validateBarberStatus,
   validateRating,
-} from '../domain/barbershop';
+} from '../domain/barbershop.js';
 
 // Keep DATE columns (OID 1082) as 'YYYY-MM-DD' strings without timezone conversion
 types.setTypeParser(1082, (val: string) => val);
@@ -18,7 +18,13 @@ let pool: Pool | null = null;
 let initPromise: Promise<void> | null = null;
 
 export function getPostgresConnectionString(): string | undefined {
-  return process.env.DATABASE_URL || process.env.POSTGRES_URL || undefined;
+  return (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.SUPABASE_DB_URL ||
+    undefined
+  );
 }
 
 export function isPostgresConfigured(): boolean {
@@ -27,12 +33,24 @@ export function isPostgresConfigured(): boolean {
 
 function getPool(): Pool {
   if (!pool) {
-    const connectionString = getPostgresConnectionString();
-    if (!connectionString) {
+    const rawConnectionString = getPostgresConnectionString();
+    if (!rawConnectionString) {
       throw new Error('DATABASE_URL belum dikonfigurasi.');
     }
     const isLocal =
-      connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+      rawConnectionString.includes('localhost') || rawConnectionString.includes('127.0.0.1');
+
+    let connectionString = rawConnectionString;
+    if (!isLocal) {
+      try {
+        const parsed = new URL(rawConnectionString);
+        parsed.searchParams.delete('sslmode');
+        connectionString = parsed.toString();
+      } catch {
+        // Keep raw string if URL parsing fails
+      }
+    }
+
     pool = new Pool({
       connectionString,
       ssl: isLocal ? false : { rejectUnauthorized: false },
@@ -277,7 +295,10 @@ async function ensureSchemaAndSeed(): Promise<void> {
           client.release();
         }
       }
-    })();
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
   }
   await initPromise;
 }

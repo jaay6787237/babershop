@@ -55,9 +55,15 @@ export default function App() {
   const fetchBootstrap = useCallback(async () => {
     try {
       const res = await fetch('/api/bootstrap');
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error('Gagal memuat data barbershop.');
+      const rawText = await res.text();
+      let json: (BootstrapPayload & { success?: boolean; message?: string }) | null = null;
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Server mengembalikan respons tidak valid (${res.status}): ${rawText.slice(0, 120)}`);
+      }
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.message || 'Gagal memuat data barbershop.');
       }
       setData(json as BootstrapPayload);
       setError(null);
