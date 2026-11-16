@@ -1,0 +1,6 @@
+{
+  "name": "Heritage Barber Craft — Sistem Informasi Barbershop",
+  "description": "Sistem Informasi Pengelolaan & Reservasi Barbershop berbasis PHP 8+ OOP, PostgreSQL, dan antarmuka Vintage Classic Barbershop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

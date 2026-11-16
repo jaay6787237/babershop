@@ -1,0 +1,9 @@
+*.php
+api/*.php
+classes/
+config/
+assets/
+database.sql
+.data/
+.playwright-cli/
+node_modules/

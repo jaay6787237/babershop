@@ -1,0 +1,301 @@
+/* ==========================================================================
+   HERITAGE BARBER CRAFT — VINTAGE MOTION & MICRO-INTERACTIONS
+   Palette: Charcoal #141413 | Parchment #EFE6D5 | Antique Gold #C59B5F
+   60fps GPU-composited transitions (transform & opacity only)
+   ========================================================================== */
+
+:root {
+  --bg-charcoal: #141413;
+  --bg-briarwood: #1A1918;
+  --parchment: #EFE6D5;
+  --parchment-light: #F5EFE6;
+  --ink-dark: #1A1815;
+  --gold-antique: #C59B5F;
+  --gold-luminous: #D4AF37;
+  --brass-border: #8C6D3B;
+  --ease-vintage: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. Vintage Service Card & Barber Card Hover */
+.vintage-card {
+  position: relative;
+  transition: transform 220ms var(--ease-vintage),
+              box-shadow 220ms var(--ease-vintage),
+              border-color 220ms var(--ease-vintage);
+  will-change: transform;
+}
+
+.vintage-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.65),
+              0 0 0 1px var(--gold-antique),
+              0 0 22px rgba(197, 155, 95, 0.22);
+}
+
+.vintage-card .tool-line-art {
+  transition: transform 280ms var(--ease-vintage);
+  transform-origin: center;
+}
+
+.vintage-card:hover .tool-line-art {
+  transform: rotate(8deg) scale(1.04);
+}
+
+/* Button "+ Pilih Layanan" -> "✓ Terpilih" smooth state */
+.btn-service-select {
+  transition: transform 150ms var(--ease-vintage),
+              background-color 200ms ease,
+              color 200ms ease,
+              border-color 200ms ease;
+}
+
+.btn-service-select:active {
+  transform: scale(0.96);
+}
+
+.btn-service-select.is-selected {
+  background-color: #1B5E20;
+  color: #EFE6D5;
+  border-color: #2E7D32;
+}
+
+/* Slide-in Booking Summary Item */
+@keyframes summarySlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.summary-item-enter {
+  animation: summarySlideIn 240ms var(--ease-vintage) forwards;
+}
+
+@keyframes summarySlideOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+.summary-item-exit {
+  animation: summarySlideOut 180ms var(--ease-vintage) forwards;
+}
+
+/* 2. Real-Time Slot Jadwal Skeleton Shimmer & Staggered Fade-In */
+@keyframes goldShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.slot-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(197, 155, 95, 0.08);
+  border: 1px solid rgba(140, 109, 59, 0.25);
+  border-radius: 4px;
+  height: 40px;
+}
+
+.slot-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(197, 155, 95, 0.24) 50%,
+    transparent 100%
+  );
+  animation: goldShimmer 1.15s infinite linear;
+}
+
+@keyframes slotFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slot-pill {
+  opacity: 0;
+  animation: slotFadeIn 220ms var(--ease-vintage) forwards;
+  transition: transform 120ms var(--ease-vintage),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              color 180ms ease;
+}
+
+.slot-pill:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Subtle pulse for live available barber dot */
+@keyframes barberAvailablePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.55;
+  }
+}
+
+.live-dot-pulse {
+  animation: barberAvailablePulse 2s ease-in-out infinite;
+}
+
+/* 3. Modal Backdrop Blur & Scale-Up (Enter & Exit) */
+.vintage-modal-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(0px);
+  transition: opacity 220ms ease, backdrop-filter 220ms ease;
+}
+
+.vintage-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+}
+
+.vintage-modal-panel {
+  opacity: 0;
+  transform: scale(0.95) translateY(8px);
+  transition: transform 240ms var(--ease-vintage), opacity 220ms ease;
+}
+
+.vintage-modal-backdrop.is-open .vintage-modal-panel {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Interactive Star Rating Bounce */
+@keyframes starBounce {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28) rotate(-6deg); }
+  100% { transform: scale(1); }
+}
+
+.star-btn {
+  transition: transform 150ms var(--ease-vintage), color 150ms ease;
+}
+
+.star-btn:hover {
+  transform: scale(1.15);
+}
+
+.star-btn.is-bouncing {
+  animation: starBounce 300ms var(--ease-vintage);
+}
+
+/* 4. Portal Barber Segmented Status Switcher (Sliding Pill) */
+.segmented-switcher {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: #141413;
+  border: 1px solid var(--brass-border);
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.segmented-pill-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #C59B5F 0%, #A88047 100%);
+  transition: transform 260ms var(--ease-vintage);
+  z-index: 0;
+}
+
+.segmented-btn {
+  position: relative;
+  z-index: 1;
+  transition: color 200ms ease;
+}
+
+/* 5. Vintage Toast Notification & Countdown Progress Bar (Enter & Exit) */
+@keyframes toastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toastSlideOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+}
+
+@keyframes toastCountdown {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+.vintage-toast {
+  animation: toastSlideIn 260ms var(--ease-vintage) forwards;
+}
+
+.vintage-toast.is-leaving {
+  animation: toastSlideOut 200ms var(--ease-vintage) forwards;
+}
+
+.vintage-toast-progress {
+  transform-origin: left center;
+  animation: toastCountdown 4200ms linear forwards;
+}
+
+/* Ornamental Barber Pole Thin Header Ribbon */
+.barber-pole-ribbon {
+  height: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #991B1B 0px,
+    #991B1B 10px,
+    #F5EFE6 10px,
+    #F5EFE6 20px,
+    #1E3A8A 20px,
+    #1E3A8A 30px,
+    #F5EFE6 30px,
+    #F5EFE6 40px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

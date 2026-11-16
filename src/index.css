@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-charcoal: #141413;
+    --bg-briarwood: #1A1918;
+    --parchment: #EFE6D5;
+    --parchment-light: #F5EFE6;
+    --ink-dark: #1A1815;
+    --gold-antique: #C59B5F;
+    --gold-luminous: #D4AF37;
+    --brass-border: #8C6D3B;
+    --ease-vintage: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: #141413;
+    color: #E5E2E0;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Playfair Display', serif;
+  }
+
+  .font-ledger {
+    font-family: 'Space Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 1. Vintage Service Card & Barber Card Hover */
+.vintage-card {
+  position: relative;
+  transition: transform 220ms var(--ease-vintage),
+              box-shadow 220ms var(--ease-vintage),
+              border-color 220ms var(--ease-vintage);
+  will-change: transform;
+}
+
+.vintage-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.7),
+              0 0 0 1px #C59B5F,
+              0 0 24px rgba(197, 155, 95, 0.22);
+}
+
+.vintage-card .tool-line-art {
+  transition: transform 280ms var(--ease-vintage);
+  transform-origin: center;
+}
+
+.vintage-card:hover .tool-line-art {
+  transform: rotate(8deg) scale(1.05);
+}
+
+.btn-service-select {
+  transition: transform 140ms var(--ease-vintage),
+              background-color 180ms ease,
+              color 180ms ease,
+              border-color 180ms ease;
+}
+
+.btn-service-select:active {
+  transform: scale(0.96);
+}
+
+@keyframes summarySlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.summary-item-enter {
+  animation: summarySlideIn 240ms var(--ease-vintage) forwards;
+}
+
+/* 2. Real-Time Slot Shimmer Skeleton & Staggered Fade-In */
+@keyframes goldShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.slot-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(197, 155, 95, 0.08);
+  border: 1px solid rgba(140, 109, 59, 0.28);
+  border-radius: 4px;
+  height: 40px;
+}
+
+.slot-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(197, 155, 95, 0.26) 50%,
+    transparent 100%
+  );
+  animation: goldShimmer 1.1s infinite linear;
+}
+
+@keyframes slotFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slot-pill {
+  opacity: 0;
+  animation: slotFadeIn 220ms var(--ease-vintage) forwards;
+  transition: transform 120ms var(--ease-vintage),
+              background-color 160ms ease,
+              border-color 160ms ease,
+              color 160ms ease;
+}
+
+.slot-pill:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@keyframes barberAvailablePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.55;
+  }
+}
+
+.live-dot-pulse {
+  animation: barberAvailablePulse 2s ease-in-out infinite;
+}
+
+/* 3. Modal Blur & Scale-Up */
+@keyframes modalFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.vintage-modal-panel {
+  animation: modalFadeIn 220ms var(--ease-vintage) forwards;
+}
+
+@keyframes starBounce {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28) rotate(-6deg); }
+  100% { transform: scale(1); }
+}
+
+.star-btn {
+  transition: transform 150ms var(--ease-vintage), color 150ms ease;
+}
+
+.star-btn:hover {
+  transform: scale(1.16);
+}
+
+.star-btn.is-bouncing {
+  animation: starBounce 300ms var(--ease-vintage);
+}
+
+/* 4. Barber Pole Ornamental Thin Ribbon */
+.barber-pole-ribbon {
+  height: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #991B1B 0px,
+    #991B1B 10px,
+    #F5EFE6 10px,
+    #F5EFE6 20px,
+    #1E3A8A 20px,
+    #1E3A8A 30px,
+    #F5EFE6 30px,
+    #F5EFE6 40px
+  );
+}
+
+/* 5. Toast Slide-In & Countdown Progress Bar */
+@keyframes toastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toastCountdown {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+.vintage-toast {
+  animation: toastSlideIn 240ms var(--ease-vintage) forwards;
+}
+
+.vintage-toast-progress {
+  transform-origin: left center;
+  animation: toastCountdown 4200ms linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
