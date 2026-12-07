@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, type MotionValue } from 'motion/react';
 
 export const MustacheFiligreeDivider: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div className={`flex items-center justify-center gap-4 ${className}`} aria-hidden="true">
@@ -13,7 +14,15 @@ export const MustacheFiligreeDivider: React.FC<{ className?: string }> = ({ clas
   </div>
 );
 
-export const HeroBarberMedallion: React.FC = () => (
+interface HeroBarberMedallionProps {
+  outerRingRotate?: MotionValue<number>;
+  poleParallaxY?: MotionValue<number>;
+}
+
+export const HeroBarberMedallion: React.FC<HeroBarberMedallionProps> = ({
+  outerRingRotate,
+  poleParallaxY,
+}) => (
   <div className="relative w-72 h-72 sm:w-88 sm:h-88 mx-auto flex items-center justify-center">
     <svg
       viewBox="0 0 340 340"
@@ -21,22 +30,29 @@ export const HeroBarberMedallion: React.FC = () => (
       role="img"
       aria-label="Ilustrasi emblem barbershop klasik dengan tiang barber, gunting, dan pisau cukur"
     >
-      {/* Outer Ornamental Rings */}
-      <circle cx="170" cy="170" r="158" fill="#1A1918" stroke="#8C6D3B" strokeWidth="2" />
-      <circle cx="170" cy="170" r="146" fill="none" stroke="#C59B5F" strokeWidth="1" strokeDasharray="4 5" />
-      <circle cx="170" cy="170" r="126" fill="#141413" stroke="#8C6D3B" strokeWidth="1.5" />
+      {/* Outer Ornamental Rings with counter-rotation parallax */}
+      <motion.g
+        style={{
+          rotate: outerRingRotate ?? 0,
+          transformOrigin: '170px 170px',
+        }}
+      >
+        <circle cx="170" cy="170" r="158" fill="#1A1918" stroke="#8C6D3B" strokeWidth="2" />
+        <circle cx="170" cy="170" r="146" fill="none" stroke="#C59B5F" strokeWidth="1" strokeDasharray="4 5" />
+        <circle cx="170" cy="170" r="126" fill="#141413" stroke="#8C6D3B" strokeWidth="1.5" />
 
-      {/* Subtle Radial Etched Sunburst */}
-      <g stroke="#8C6D3B" strokeOpacity="0.24" strokeWidth="1">
-        {Array.from({ length: 24 }).map((_, i) => {
-          const angle = (i * 15 * Math.PI) / 180;
-          const x1 = 170 + Math.cos(angle) * 46;
-          const y1 = 170 + Math.sin(angle) * 46;
-          const x2 = 170 + Math.cos(angle) * 122;
-          const y2 = 170 + Math.sin(angle) * 122;
-          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />;
-        })}
-      </g>
+        {/* Subtle Radial Etched Sunburst */}
+        <g stroke="#8C6D3B" strokeOpacity="0.24" strokeWidth="1">
+          {Array.from({ length: 24 }).map((_, i) => {
+            const angle = (i * 15 * Math.PI) / 180;
+            const x1 = 170 + Math.cos(angle) * 46;
+            const y1 = 170 + Math.sin(angle) * 46;
+            const x2 = 170 + Math.cos(angle) * 122;
+            const y2 = 170 + Math.sin(angle) * 122;
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />;
+          })}
+        </g>
+      </motion.g>
 
       {/* Left Vintage Scissors */}
       <g transform="translate(52, 74) rotate(-28)" stroke="#EFE6D5" strokeWidth="2.2" fill="none">
@@ -72,45 +88,47 @@ export const HeroBarberMedallion: React.FC = () => (
         <rect x="10" y="0" width="24" height="12" rx="2" fill="#EFE6D5" />
       </g>
 
-      {/* Center Classic Barber Pole */}
+      {/* Center Classic Barber Pole with independent foreground parallax */}
       <defs>
         <clipPath id="poleClip">
           <rect x="142" y="72" width="56" height="194" rx="28" />
         </clipPath>
       </defs>
 
-      {/* Pole Finials */}
-      <circle cx="170" cy="48" r="18" fill="#EFE6D5" stroke="#C59B5F" strokeWidth="3" />
-      <rect x="136" y="64" width="68" height="10" rx="4" fill="#C59B5F" stroke="#141413" strokeWidth="1.5" />
+      <motion.g style={{ y: poleParallaxY ?? 0 }}>
+        {/* Pole Finials */}
+        <circle cx="170" cy="48" r="18" fill="#EFE6D5" stroke="#C59B5F" strokeWidth="3" />
+        <rect x="136" y="64" width="68" height="10" rx="4" fill="#C59B5F" stroke="#141413" strokeWidth="1.5" />
 
-      <g clipPath="url(#poleClip)">
-        <rect x="142" y="72" width="56" height="194" fill="#F5EFE6" />
-        <g transform="rotate(-26 170 170)">
-          {[-90, -40, 10, 60, 110, 160, 210].map((y, idx) => (
-            <rect
-              key={idx}
-              x="90"
-              y={y}
-              width="170"
-              height="18"
-              fill={idx % 2 === 0 ? '#991B1B' : '#1E3A8A'}
-            />
-          ))}
+        <g clipPath="url(#poleClip)">
+          <rect x="142" y="72" width="56" height="194" fill="#F5EFE6" />
+          <g transform="rotate(-26 170 170)">
+            {[-90, -40, 10, 60, 110, 160, 210].map((y, idx) => (
+              <rect
+                key={idx}
+                x="90"
+                y={y}
+                width="170"
+                height="18"
+                fill={idx % 2 === 0 ? '#991B1B' : '#1E3A8A'}
+              />
+            ))}
+          </g>
+          <rect
+            x="146"
+            y="76"
+            width="12"
+            height="186"
+            rx="6"
+            fill="#FFFFFF"
+            fillOpacity="0.26"
+          />
         </g>
-        <rect
-          x="146"
-          y="76"
-          width="12"
-          height="186"
-          rx="6"
-          fill="#FFFFFF"
-          fillOpacity="0.26"
-        />
-      </g>
-      <rect x="142" y="72" width="56" height="194" rx="28" fill="none" stroke="#C59B5F" strokeWidth="3.5" />
+        <rect x="142" y="72" width="56" height="194" rx="28" fill="none" stroke="#C59B5F" strokeWidth="3.5" />
 
-      <rect x="136" y="264" width="68" height="10" rx="4" fill="#C59B5F" stroke="#141413" strokeWidth="1.5" />
-      <circle cx="170" cy="288" r="12" fill="#EFE6D5" stroke="#C59B5F" strokeWidth="2.5" />
+        <rect x="136" y="264" width="68" height="10" rx="4" fill="#C59B5F" stroke="#141413" strokeWidth="1.5" />
+        <circle cx="170" cy="288" r="12" fill="#EFE6D5" stroke="#C59B5F" strokeWidth="2.5" />
+      </motion.g>
     </svg>
   </div>
 );

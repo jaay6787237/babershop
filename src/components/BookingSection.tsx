@@ -12,6 +12,8 @@ interface BookingSectionProps {
   today: string;
   selectedBarberId: number;
   onChangeBarberId: (id: number) => void;
+  selectedServiceIds: number[];
+  onChangeSelectedServiceIds: React.Dispatch<React.SetStateAction<number[]>>;
   user: AuthUser | null;
   onRequireLogin: () => void;
   onBookingCreated: () => void;
@@ -24,12 +26,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   today,
   selectedBarberId,
   onChangeBarberId,
+  selectedServiceIds,
+  onChangeSelectedServiceIds,
   user,
   onRequireLogin,
   onBookingCreated,
   onNotify,
 }) => {
-  const [selectedServiceIds, setSelectedServiceIds] = useState<number[]>([]);
   const [tanggal, setTanggal] = useState<string>(today);
   const [metode, setMetode] = useState<PaymentMethod>('QRIS');
   const [catatan, setCatatan] = useState<string>('');
@@ -112,7 +115,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   }, [selectedBarberId, tanggal]);
 
   const toggleService = (id: number) => {
-    setSelectedServiceIds((prev) =>
+    onChangeSelectedServiceIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
@@ -165,7 +168,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       }
 
       onNotify('Reservasi Berhasil', json.message, 'success');
-      setSelectedServiceIds([]);
+      onChangeSelectedServiceIds([]);
       setSelectedSlotId(null);
       setCatatan('');
       onBookingCreated();
@@ -181,7 +184,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   };
 
   return (
-    <section id="layanan" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <section id="layanan" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Left 8 Columns: Vintage Parchment Service Cards */}
       <div className="lg:col-span-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#8C6D3B]/40 pb-4">
@@ -260,12 +263,40 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             );
           })}
         </div>
+        {/* Vintage Craft Guarantee Strip so left column gives room for pinned booking slip */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div className="bg-[#1A1918] border border-[#8C6D3B]/45 rounded p-4 space-y-1">
+            <p className="font-ledger text-[11px] uppercase tracking-wider text-[#C59B5F]">
+              01 · Ketepatan Jadwal
+            </p>
+            <p className="text-xs text-[#CEC6B5] leading-relaxed">
+              Slot kursi dikunci otomatis agar Anda dilayani tepat waktu tanpa antre.
+            </p>
+          </div>
+          <div className="bg-[#1A1918] border border-[#8C6D3B]/45 rounded p-4 space-y-1">
+            <p className="font-ledger text-[11px] uppercase tracking-wider text-[#C59B5F]">
+              02 · Alat Steril Atelier
+            </p>
+            <p className="text-xs text-[#CEC6B5] leading-relaxed">
+              Pisau cukur, sisir tanduk, dan handuk uap disterilkan sebelum setiap sesi.
+            </p>
+          </div>
+          <div className="bg-[#1A1918] border border-[#8C6D3B]/45 rounded p-4 space-y-1">
+            <p className="font-ledger text-[11px] uppercase tracking-wider text-[#C59B5F]">
+              03 · Pembayaran Fleksibel
+            </p>
+            <p className="text-xs text-[#CEC6B5] leading-relaxed">
+              Selesaikan reservasi dengan QRIS, Transfer Bank, atau tunai di parlor.
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Right 4 Columns: Pilih Jadwal & Barber + Booking Summary */}
+      {/* Right 4 Columns: Pinned Pilih Jadwal & Barber + Booking Summary */}
       <aside
         id="reservasi"
-        className="lg:col-span-4 bg-[#1A1918] border border-[#8C6D3B] rounded overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
+        data-testid="pinned-booking-aside"
+        className="lg:col-span-4 scroll-mt-24 lg:sticky lg:top-24 bg-[#1A1918] border border-[#8C6D3B] rounded overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
       >
         <div className="barber-pole-ribbon" />
         <form onSubmit={handleSubmitBooking} className="p-6 space-y-5">

@@ -11,6 +11,7 @@ import type {
 import { TopNavBar } from './components/TopNavBar';
 import { HeroSection } from './components/HeroSection';
 import { BookingSection } from './components/BookingSection';
+import { HeritageShowcaseSection } from './components/HeritageShowcaseSection';
 import { BarberAndReviewsSection } from './components/BarberAndReviewsSection';
 import { CustomerDashboard } from './components/CustomerDashboard';
 import { BarberPortal } from './components/BarberPortal';
@@ -36,6 +37,7 @@ export default function App() {
 
   const [screen, setScreen] = useState<AppScreen>('home');
   const [selectedBarberId, setSelectedBarberId] = useState<number>(1);
+  const [selectedServiceIds, setSelectedServiceIds] = useState<number[]>([]);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [paymentBooking, setPaymentBooking] = useState<EnrichedBooking | null>(null);
   const [reviewBooking, setReviewBooking] = useState<EnrichedBooking | null>(null);
@@ -219,7 +221,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#141413] text-[#E5E2E0] flex flex-col">
+    <div className="min-h-screen bg-[#141413] text-[#E5E2E0] flex flex-col overflow-x-clip">
       <TopNavBar
         currentScreen={screen}
         onNavigateScreen={handleNavigateScreen}
@@ -331,6 +333,8 @@ export default function App() {
                     today={data.today}
                     selectedBarberId={selectedBarberId}
                     onChangeBarberId={setSelectedBarberId}
+                    selectedServiceIds={selectedServiceIds}
+                    onChangeSelectedServiceIds={setSelectedServiceIds}
                     user={user}
                     onRequireLogin={() => setAuthModalOpen(true)}
                     onBookingCreated={() => {
@@ -340,6 +344,18 @@ export default function App() {
                       }
                     }}
                     onNotify={notify}
+                  />
+                  <HeritageShowcaseSection
+                    layananList={data.layanan}
+                    onPickRitual={(idLayanan, idBarber) => {
+                      if (idLayanan) {
+                        setSelectedServiceIds((prev) =>
+                          prev.includes(idLayanan) ? prev : [...prev, idLayanan]
+                        );
+                      }
+                      setSelectedBarberId(idBarber);
+                      scrollToSection('reservasi');
+                    }}
                   />
                   <BarberAndReviewsSection
                     barbers={data.barbers}

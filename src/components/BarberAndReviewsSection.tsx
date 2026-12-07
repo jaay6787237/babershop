@@ -16,7 +16,7 @@ export const BarberAndReviewsSection: React.FC<BarberAndReviewsSectionProps> = (
   onSelectBarber,
 }) => {
   return (
-    <section id="barber" className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
+    <section id="barber" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
       {/* Master Barber Roster */}
       <div className="lg:col-span-7 space-y-5">
         <div className="border-b border-[#8C6D3B]/40 pb-3">
