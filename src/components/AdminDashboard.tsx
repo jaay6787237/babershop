@@ -26,6 +26,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [namaLayanan, setNamaLayanan] = useState('');
   const [durasiLayanan, setDurasiLayanan] = useState(45);
   const [hargaLayanan, setHargaLayanan] = useState(80000);
+  const [deletingLayananId, setDeletingLayananId] = useState<number | null>(null);
 
   // Jadwal Form State
   const [slotBarberId, setSlotBarberId] = useState<number>(barbers[0]?.id_barber ?? 1);
@@ -305,15 +306,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                   <button
                     type="button"
+                    disabled={deletingLayananId === l.id_layanan}
                     aria-label={`Hapus layanan ${l.nama_layanan}`}
-                    onClick={() =>
-                      callAdminApi({
-                        action: 'kelola_layanan',
-                        sub_aksi: 'hapus',
-                        id_layanan: l.id_layanan,
-                      })
-                    }
-                    className="p-1.5 text-red-400 hover:bg-red-950/40 rounded"
+                    onClick={async () => {
+                      if (deletingLayananId === l.id_layanan) return;
+                      setDeletingLayananId(l.id_layanan);
+                      try {
+                        await callAdminApi({
+                          action: 'kelola_layanan',
+                          sub_aksi: 'hapus',
+                          id_layanan: l.id_layanan,
+                        });
+                      } finally {
+                        setDeletingLayananId(null);
+                      }
+                    }}
+                    className="p-1.5 text-red-400 hover:bg-red-950/40 disabled:opacity-40 rounded"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

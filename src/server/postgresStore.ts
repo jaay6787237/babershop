@@ -110,8 +110,10 @@ async function ensureSchemaAndSeed(): Promise<void> {
           id_layanan   SERIAL PRIMARY KEY,
           nama_layanan VARCHAR(120) NOT NULL,
           durasi       INTEGER      NOT NULL CHECK (durasi > 0),
-          harga        DECIMAL(12,2) NOT NULL CHECK (harga >= 0)
+          harga        DECIMAL(12,2) NOT NULL CHECK (harga >= 0),
+          aktif        BOOLEAN      NOT NULL DEFAULT TRUE
         );
+        ALTER TABLE layanan ADD COLUMN IF NOT EXISTS aktif BOOLEAN NOT NULL DEFAULT TRUE;
 
         CREATE TABLE IF NOT EXISTS jadwal_barber (
           id_jadwal   SERIAL PRIMARY KEY,
@@ -388,7 +390,7 @@ export async function pgGetBootstrap() {
 
   const [layananRes, barbers, reviewsRes, bookingsRes, detailsRes, slotsRes] = await Promise.all([
     db.query<{ id_layanan: number; nama_layanan: string; durasi: number; harga: string }>(
-      'SELECT id_layanan, nama_layanan, durasi, harga::text FROM layanan ORDER BY id_layanan'
+      'SELECT id_layanan, nama_layanan, durasi, harga::text FROM layanan WHERE aktif = TRUE ORDER BY id_layanan'
     ),
     fetchEnrichedBarbers(),
     db.query<{
@@ -619,7 +621,7 @@ export async function pgHandleAjax(action: string, payload: Record<string, unkno
         nama_layanan: string;
         durasi: number;
         harga: string;
-      }>('SELECT id_layanan, nama_layanan, durasi, harga::text FROM layanan');
+      }>('SELECT id_layanan, nama_layanan, durasi, harga::text FROM layanan WHERE aktif = TRUE');
       const summary = calculateBookingSummary(
         ids,
         layRes.rows.map((l) => ({ ...l, harga: Number(l.harga) }))
@@ -809,7 +811,7 @@ export async function pgHandleAjax(action: string, payload: Record<string, unkno
         }
 
         const layRes = await client.query<{ id_layanan: number; harga: string }>(
-          'SELECT id_layanan, harga::text FROM layanan WHERE id_layanan = ANY($1::int[])',
+          'SELECT id_layanan, harga::text FROM layanan WHERE id_layanan = ANY($1::int[]) AND aktif = TRUE',
           [items_layanan]
         );
         if (layRes.rows.length === 0) {
@@ -1032,8 +1034,44 @@ export async function pgHandleAjax(action: string, payload: Record<string, unkno
       }
       if (sub === 'hapus') {
         const id_layanan = Number(payload.id_layanan ?? 0);
-        await db.query('DELETE FROM layanan WHERE id_layanan = $1', [id_layanan]);
-        return { status: 200, body: { success: true, message: 'Layanan berhasil dihapus.' } };
+        const existing = await db.query<{ id_layanan: number }>(
+          'SELECT id_layanan FROM layanan WHERE id_layanan = $1',
+          [id_layanan]
+        );
+        if (existing.rowCount === 0) {
+          return { status: 404, body: { success: false, message: 'Layanan tidak ditemukan.' } };
+        }
+        const refCheck = await db.query<{ cnt: string }>(
+          'SELECT COUNT(*)::text AS cnt FROM detail_booking WHERE id_layanan = $1',
+          [id_layanan]
+        );
+        const refCount = Number(refCheck.rows[0]?.cnt ?? '0');
+        if (refCount > 0) {
+          await db.query('UPDATE layanan SET aktif = FALSE WHERE id_layanan = $1', [id_layanan]);
+          return {
+            status: 200,
+            body: {
+              success: true,
+              message: 'Layanan dihapus dari katalog aktif (riwayat transaksi tetap terjaga).',
+            },
+          };
+        }
+        try {
+          await db.query('DELETE FROM layanan WHERE id_layanan = $1', [id_layanan]);
+          return { status: 200, body: { success: true, message: 'Layanan berhasil dihapus.' } };
+        } catch (err) {
+          if ((err as { code?: string }).code === '23503') {
+            await db.query('UPDATE layanan SET aktif = FALSE WHERE id_layanan = $1', [id_layanan]);
+            return {
+              status: 200,
+              body: {
+                success: true,
+                message: 'Layanan dihapus dari katalog aktif (riwayat transaksi tetap terjaga).',
+              },
+            };
+          }
+          throw err;
+        }
       }
       return {
         status: 400,

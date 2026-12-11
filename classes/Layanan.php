@@ -101,13 +101,19 @@ class Layanan
         if ($this->id_layanan === null) {
             throw new RuntimeException('ID layanan wajib diisi untuk menghapus data.');
         }
+        $check = $this->db->prepare('SELECT COUNT(*) FROM detail_booking WHERE id_layanan = :id_layanan');
+        $check->execute([':id_layanan' => $this->id_layanan]);
+        if ((int)$check->fetchColumn() > 0) {
+            $stmt = $this->db->prepare('UPDATE layanan SET aktif = FALSE WHERE id_layanan = :id_layanan');
+            return $stmt->execute([':id_layanan' => $this->id_layanan]);
+        }
         $stmt = $this->db->prepare('DELETE FROM layanan WHERE id_layanan = :id_layanan');
         return $stmt->execute([':id_layanan' => $this->id_layanan]);
     }
 
     public function getAll(): array
     {
-        $stmt = $this->db->query('SELECT * FROM layanan ORDER BY id_layanan ASC');
+        $stmt = $this->db->query('SELECT * FROM layanan WHERE aktif = TRUE ORDER BY id_layanan ASC');
         return $stmt->fetchAll();
     }
 }

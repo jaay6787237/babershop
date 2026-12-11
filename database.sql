@@ -67,7 +67,8 @@ CREATE TABLE layanan (
     id_layanan   SERIAL PRIMARY KEY,
     nama_layanan VARCHAR(120) NOT NULL,
     durasi       INTEGER      NOT NULL CHECK (durasi > 0), -- dalam menit
-    harga        DECIMAL(12,2) NOT NULL CHECK (harga >= 0)
+    harga        DECIMAL(12,2) NOT NULL CHECK (harga >= 0),
+    aktif        BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
 -- ============================================================================

@@ -6,7 +6,9 @@ import {
   cancelBookingTransaction,
   computeLaporan,
   createInitialSeedData,
+  deleteOrArchiveLayanan,
   executeBookingTransaction,
+  getActiveLayanan,
   hasDuplicateSlot,
   isSlotAvailable,
   validateBarberStatus,
@@ -105,4 +107,20 @@ test('computeLaporan aggregates Lunas revenue accurately within date range', () 
   assert.equal(report.total_lunas, 1);
   assert.equal(report.total_selesai, 1);
   assert.equal(report.total_pendapatan, 130000);
+});
+
+test('deleteOrArchiveLayanan archives referenced services without breaking history and deletes unused ones', () => {
+  const db = createInitialSeedData('2026-11-15', '2026-11-14', '2026-11-16');
+  // Service #1 is referenced in detail_booking #1 -> must archive instead of breaking FK
+  const archived = deleteOrArchiveLayanan(db, 1);
+  assert.equal(archived.mode, 'archived');
+  assert.equal(getActiveLayanan(db.layanan).some((l) => l.id_layanan === 1), false);
+  assert.equal(db.layanan.some((l) => l.id_layanan === 1), true);
+
+  // Service #4 has no detail_booking references -> physically deleted
+  const deleted = deleteOrArchiveLayanan(db, 4);
+  assert.equal(deleted.mode, 'deleted');
+  assert.equal(db.layanan.some((l) => l.id_layanan === 4), false);
+
+  assert.throws(() => deleteOrArchiveLayanan(db, 999));
 });

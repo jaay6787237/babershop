@@ -40,6 +40,7 @@ export interface LayananRecord {
   nama_layanan: string;
   durasi: number;
   harga: number;
+  aktif?: boolean;
 }
 
 export interface JadwalBarberRecord {
@@ -186,7 +187,8 @@ export function executeBookingTransaction(
     throw new Error('Maaf, slot jadwal ini sudah dipesan atau tidak tersedia.');
   }
 
-  const summary = calculateBookingSummary(params.items_layanan, db.layanan);
+  const activeCatalog = getActiveLayanan(db.layanan);
+  const summary = calculateBookingSummary(params.items_layanan, activeCatalog);
   if (summary.items.length !== params.items_layanan.length) {
     throw new Error('Salah satu layanan yang dipilih tidak ditemukan.');
   }
@@ -251,6 +253,33 @@ export function cancelBookingTransaction(
     slot.status = 'Tersedia';
   }
   return booking;
+}
+
+export function getActiveLayanan(layananList: LayananRecord[]): LayananRecord[] {
+  return layananList.filter((l) => l.aktif !== false);
+}
+
+export function deleteOrArchiveLayanan(
+  db: BarbershopDatabase,
+  id_layanan: number
+): { mode: 'deleted' | 'archived'; message: string } {
+  const target = db.layanan.find((l) => l.id_layanan === id_layanan);
+  if (!target) {
+    throw new Error('Layanan tidak ditemukan.');
+  }
+  const hasBookingRefs = db.detail_booking.some((d) => d.id_layanan === id_layanan);
+  if (hasBookingRefs) {
+    target.aktif = false;
+    return {
+      mode: 'archived',
+      message: 'Layanan dihapus dari katalog aktif (riwayat transaksi tetap terjaga).',
+    };
+  }
+  db.layanan = db.layanan.filter((l) => l.id_layanan !== id_layanan);
+  return {
+    mode: 'deleted',
+    message: 'Layanan berhasil dihapus.',
+  };
 }
 
 export function computeLaporan(

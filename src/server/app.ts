@@ -10,7 +10,9 @@ import {
   cancelBookingTransaction,
   computeLaporan,
   createInitialSeedData,
+  deleteOrArchiveLayanan,
   executeBookingTransaction,
+  getActiveLayanan,
   getLocalDateOffset,
   hasDuplicateSlot,
   validateBarberStatus,
@@ -197,7 +199,7 @@ export function createApp(): express.Express {
         success: true,
         today: getLocalDateOffset(0),
         tomorrow: getLocalDateOffset(1),
-        layanan: db.layanan,
+        layanan: getActiveLayanan(db.layanan),
         barbers: enrichBarbers(db),
         reviews: enrichReviews(db),
         bookings: enrichBookings(db),
@@ -249,7 +251,7 @@ export function createApp(): express.Express {
           const ids = Array.isArray(payload.layanan_ids)
             ? payload.layanan_ids.map(Number)
             : [];
-          const summary = calculateBookingSummary(ids, db.layanan);
+          const summary = calculateBookingSummary(ids, getActiveLayanan(db.layanan));
           return res.json({ success: true, data: summary });
         }
 
@@ -527,9 +529,9 @@ export function createApp(): express.Express {
           }
           if (sub === 'hapus') {
             const id_layanan = Number(payload.id_layanan ?? 0);
-            db.layanan = db.layanan.filter((l) => l.id_layanan !== id_layanan);
+            const result = deleteOrArchiveLayanan(db, id_layanan);
             saveDatabase(db);
-            return res.json({ success: true, message: 'Layanan berhasil dihapus.' });
+            return res.json({ success: true, message: result.message });
           }
           return res.status(400).json({ success: false, message: 'Sub-aksi kelola_layanan tidak valid.' });
         }
