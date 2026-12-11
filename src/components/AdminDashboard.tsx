@@ -251,35 +251,65 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             }}
             className="space-y-3 border-b border-[#8C6D3B]/35 pb-5"
           >
-            <input
-              type="text"
-              required
-              aria-label="Nama Layanan Baru"
-              value={namaLayanan}
-              onChange={(e) => setNamaLayanan(e.target.value)}
-              placeholder="Nama layanan (misal: Royal Hot Towel Shave)"
-              className="w-full bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
-            />
+            <div className="space-y-1">
+              <label
+                htmlFor="admin-nama-layanan"
+                className="block font-ledger text-[11px] uppercase tracking-wider text-[#C59B5F]"
+              >
+                Nama Layanan
+              </label>
+              <input
+                id="admin-nama-layanan"
+                type="text"
+                required
+                aria-label="Nama Layanan Baru"
+                value={namaLayanan}
+                onChange={(e) => setNamaLayanan(e.target.value)}
+                placeholder="Nama layanan (misal: Royal Hot Towel Shave)"
+                className="w-full bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
+              />
+            </div>
             <div className="grid grid-cols-2 gap-3">
-              <input
-                type="number"
-                required
-                min={10}
-                aria-label="Durasi Layanan (menit)"
-                value={durasiLayanan}
-                onChange={(e) => setDurasiLayanan(Number(e.target.value))}
-                className="w-full bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
-              />
-              <input
-                type="number"
-                required
-                min={0}
-                step={5000}
-                aria-label="Harga Layanan (Rp)"
-                value={hargaLayanan}
-                onChange={(e) => setHargaLayanan(Number(e.target.value))}
-                className="w-full bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
-              />
+              <div className="space-y-1">
+                <label
+                  htmlFor="admin-durasi-layanan"
+                  className="block font-ledger text-[11px] uppercase tracking-wider text-[#C59B5F]"
+                >
+                  Durasi (Menit)
+                </label>
+                <select
+                  id="admin-durasi-layanan"
+                  aria-label="Durasi Layanan (menit)"
+                  value={durasiLayanan}
+                  onChange={(e) => setDurasiLayanan(Number(e.target.value))}
+                  className="w-full bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5] focus:outline-none focus:border-[#D4AF37]"
+                >
+                  {[15, 20, 30, 45, 60, 75, 90, 120].map((menit) => (
+                    <option key={menit} value={menit}>
+                      {menit} menit
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="admin-harga-layanan"
+                  className="block font-ledger text-[11px] uppercase tracking-wider text-[#C59B5F]"
+                >
+                  Harga (Rp)
+                </label>
+                <input
+                  id="admin-harga-layanan"
+                  type="number"
+                  required
+                  min={0}
+                  step={5000}
+                  aria-label="Harga Layanan (Rp)"
+                  value={hargaLayanan}
+                  onChange={(e) => setHargaLayanan(Number(e.target.value))}
+                  className="w-full bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
+                />
+              </div>
             </div>
             <button
               type="submit"
@@ -368,18 +398,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onChange={(e) => setSlotTanggal(e.target.value)}
                 className="col-span-2 bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
               />
-              <input
-                type="time"
-                value={slotJamMulai}
-                onChange={(e) => setSlotJamMulai(e.target.value)}
-                className="bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
-              />
-              <input
-                type="time"
-                value={slotJamSelesai}
-                onChange={(e) => setSlotJamSelesai(e.target.value)}
-                className="bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
-              />
+              <div className="space-y-1">
+                <label
+                  htmlFor="admin-slot-mulai"
+                  className="block font-ledger text-[11px] uppercase tracking-wider text-[#C59B5F]"
+                >
+                  Jam Mulai
+                </label>
+                <input
+                  id="admin-slot-mulai"
+                  type="time"
+                  value={slotJamMulai}
+                  onChange={(e) => setSlotJamMulai(e.target.value)}
+                  className="w-full bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="admin-slot-selesai"
+                  className="block font-ledger text-[11px] uppercase tracking-wider text-[#C59B5F]"
+                >
+                  Jam Selesai
+                </label>
+                <input
+                  id="admin-slot-selesai"
+                  type="time"
+                  value={slotJamSelesai}
+                  onChange={(e) => setSlotJamSelesai(e.target.value)}
+                  className="w-full bg-[#141413] border border-[#8C6D3B] rounded px-3 py-2 text-sm text-[#EFE6D5]"
+                />
+              </div>
               <button
                 type="submit"
                 className="col-span-2 py-2 text-xs font-bold uppercase tracking-wider bg-[#C59B5F] text-[#141413] rounded hover:bg-[#D4AF37]"

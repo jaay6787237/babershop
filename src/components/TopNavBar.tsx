@@ -27,7 +27,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
       : 'Dashboard Saya';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#8C6D3B]/40 bg-[#141413]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[#8C6D3B]/40 bg-[#141413]/98 md:bg-[#141413]/95 md:backdrop-blur-sm">
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
         {/* Zone 1: Single clean wordmark */}
         <button

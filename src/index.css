@@ -32,10 +32,9 @@
 /* 1. Vintage Service Card & Barber Card Hover */
 .vintage-card {
   position: relative;
-  transition: transform 220ms var(--ease-vintage),
-              box-shadow 220ms var(--ease-vintage),
-              border-color 220ms var(--ease-vintage);
-  will-change: transform;
+  transition: transform 160ms var(--ease-vintage),
+              box-shadow 160ms var(--ease-vintage),
+              border-color 160ms var(--ease-vintage);
 }
 
 .vintage-card:hover {

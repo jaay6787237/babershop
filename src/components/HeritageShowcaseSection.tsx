@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { ArrowLeft, ArrowRight, Scissors } from 'lucide-react';
 import type { LayananRecord } from '../domain/barbershop';
 import { formatRupiah } from '../domain/barbershop';
@@ -80,32 +80,27 @@ interface HeritageShowcaseSectionProps {
   onPickRitual: (idLayanan: number | null, idBarber: number) => void;
 }
 
-export const HeritageShowcaseSection: React.FC<HeritageShowcaseSectionProps> = ({
+const resolveService = (layananList: LayananRecord[], keyword: string) =>
+  layananList.find((l) => l.nama_layanan.toLowerCase().includes(keyword)) ?? layananList[0] ?? null;
+
+const maxStep = CRAFT_RITUALS.length - 1;
+
+const DesktopShowcase: React.FC<HeritageShowcaseSectionProps> = ({
   layananList,
   onPickRitual,
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const mobileRailRef = useRef<HTMLDivElement | null>(null);
   const [activeStep, setActiveStep] = useState(0);
 
-  // Scroll-linked progress while section is PINNED on desktop
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ['start start', 'end end'],
   });
 
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 22,
-    mass: 0.45,
-  });
-
-  // Foreground horizontal travel driven by vertical scroll + parallax brass rule behind it
-  const scrollHorizontalX = useTransform(smoothScroll, [0, 1], ['0%', '-38%']);
-  const parallaxRuleX = useTransform(smoothScroll, [0, 1], ['0%', '-16%']);
-  const progressBarScaleX = useTransform(smoothScroll, [0, 1], [0.12, 1]);
-
-  const maxStep = CRAFT_RITUALS.length - 1;
+  // Direct scroll-linked transforms for instantaneous compositor response
+  const scrollHorizontalX = useTransform(scrollYProgress, [0, 1], ['0%', '-38%']);
+  const parallaxRuleX = useTransform(scrollYProgress, [0, 1], ['0%', '-16%']);
+  const progressBarScaleX = useTransform(scrollYProgress, [0, 1], [0.12, 1]);
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const next = Math.max(0, Math.min(maxStep, Math.round(latest * maxStep)));
@@ -115,39 +110,20 @@ export const HeritageShowcaseSection: React.FC<HeritageShowcaseSectionProps> = (
   const handleStep = (delta: number) => {
     const next = Math.max(0, Math.min(maxStep, activeStep + delta));
     setActiveStep(next);
-
-    if (typeof window !== 'undefined' && window.innerWidth >= 1024 && trackRef.current) {
+    if (trackRef.current) {
       const rect = trackRef.current.getBoundingClientRect();
       const trackTop = rect.top + window.scrollY;
       const travel = Math.max(1, trackRef.current.offsetHeight - window.innerHeight);
       const targetY = trackTop + (next / maxStep) * travel;
       window.scrollTo({ top: targetY, behavior: 'smooth' });
-      return;
-    }
-
-    if (mobileRailRef.current) {
-      const cardWidth = mobileRailRef.current.firstElementChild?.clientWidth ?? 300;
-      mobileRailRef.current.scrollTo({
-        left: next * (cardWidth + 16),
-        behavior: 'smooth',
-      });
     }
   };
 
-  const resolveService = (keyword: string) =>
-    layananList.find((l) => l.nama_layanan.toLowerCase().includes(keyword)) ?? layananList[0] ?? null;
-
   return (
-    <section
-      id="galeri-gaya"
-      aria-labelledby="heritage-showcase-heading"
-      className="scroll-mt-24 pt-4"
-    >
-      {/* Desktop Pinned Horizontal Scroll Track */}
       <div
         ref={trackRef}
         data-testid="pinned-horizontal-track"
-        className="hidden lg:block relative h-[175vh]"
+        className="relative h-[175vh]"
       >
         <div
           data-testid="pinned-stage"
@@ -216,7 +192,7 @@ export const HeritageShowcaseSection: React.FC<HeritageShowcaseSectionProps> = (
               className="flex gap-6 w-max will-change-transform"
             >
                 {CRAFT_RITUALS.map((ritual) => {
-                  const matched = resolveService(ritual.matchKeyword);
+                  const matched = resolveService(layananList, ritual.matchKeyword);
                   const durasi = matched?.durasi ?? ritual.defaultDuration;
                   const harga = matched?.harga ?? ritual.defaultPrice;
                   return (
@@ -281,80 +257,131 @@ export const HeritageShowcaseSection: React.FC<HeritageShowcaseSectionProps> = (
           </div>
         </div>
       </div>
+  );
+};
 
-      {/* Tablet & Mobile Native Horizontal Snap Carousel */}
-      <div className="lg:hidden bg-[#1A1918]/80 border border-[#8C6D3B]/45 rounded p-5 space-y-4">
-        <div className="flex items-end justify-between gap-4 border-b border-[#8C6D3B]/35 pb-3">
-          <div>
-            <p className="font-ledger text-[11px] uppercase tracking-[0.16em] text-[#C59B5F]">
-              Arsip Gaya &amp; Ritual
-            </p>
-            <h2 className="font-display text-2xl font-semibold text-[#EFE6D5] mt-0.5">
-              Galeri Master Barber
-            </h2>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleStep(-1)}
-              disabled={activeStep === 0}
-              aria-label="Gaya sebelumnya"
-              className="p-2 rounded border border-[#8C6D3B] text-[#EFE6D5] disabled:opacity-40"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleStep(1)}
-              disabled={activeStep === maxStep}
-              aria-label="Gaya berikutnya"
-              className="p-2 rounded border border-[#8C6D3B] text-[#EFE6D5] disabled:opacity-40"
-            >
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+const MobileShowcase: React.FC<HeritageShowcaseSectionProps> = ({
+  layananList,
+  onPickRitual,
+}) => {
+  const mobileRailRef = useRef<HTMLDivElement | null>(null);
+  const [activeStep, setActiveStep] = useState(0);
+
+  const handleStep = (delta: number) => {
+    const next = Math.max(0, Math.min(maxStep, activeStep + delta));
+    setActiveStep(next);
+    if (mobileRailRef.current) {
+      const cardWidth = mobileRailRef.current.firstElementChild?.clientWidth ?? 300;
+      mobileRailRef.current.scrollTo({
+        left: next * (cardWidth + 16),
+        behavior: 'smooth',
+      });
+    }
+  };
+
+  return (
+    <div className="bg-[#1A1918]/80 border border-[#8C6D3B]/45 rounded p-5 space-y-4">
+      <div className="flex items-end justify-between gap-4 border-b border-[#8C6D3B]/35 pb-3">
+        <div>
+          <p className="font-ledger text-[11px] uppercase tracking-[0.16em] text-[#C59B5F]">
+            Arsip Gaya &amp; Ritual
+          </p>
+          <h2 className="font-display text-2xl font-semibold text-[#EFE6D5] mt-0.5">
+            Galeri Master Barber
+          </h2>
         </div>
-
-        <div
-          ref={mobileRailRef}
-          className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2"
-        >
-          {CRAFT_RITUALS.map((ritual) => {
-            const matched = resolveService(ritual.matchKeyword);
-            const harga = matched?.harga ?? ritual.defaultPrice;
-            return (
-              <article
-                key={ritual.index}
-                className="snap-start w-[82vw] max-w-[320px] shrink-0 bg-[#EFE6D5] text-[#1A1815] border border-[#C59B5F] rounded p-5 flex flex-col justify-between"
-              >
-                <div className="space-y-3">
-                  <p className="font-ledger text-xs text-[#8C6D3B]">
-                    {ritual.index} · {ritual.category}
-                  </p>
-                  <h3 className="font-display text-lg font-bold text-[#1A1815]">
-                    {ritual.title}
-                  </h3>
-                  <p className="text-xs text-[#3A332B] leading-relaxed">{ritual.technique}</p>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-[#8C6D3B]/30 space-y-3">
-                  <div className="flex items-center justify-between text-xs font-ledger">
-                    <span className="text-[#5C4E3D]">{ritual.barberName}</span>
-                    <span className="font-bold text-[#1A1815] tabular-nums">{formatRupiah(harga)}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onPickRitual(matched?.id_layanan ?? null, ritual.barberId)}
-                    className="w-full py-2 px-3 bg-[#141413] text-[#EFE6D5] rounded text-xs font-bold uppercase tracking-wider whitespace-nowrap"
-                  >
-                    Pilih Gaya Ini
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleStep(-1)}
+            disabled={activeStep === 0}
+            aria-label="Gaya sebelumnya"
+            className="p-2 rounded border border-[#8C6D3B] text-[#EFE6D5] disabled:opacity-40"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleStep(1)}
+            disabled={activeStep === maxStep}
+            aria-label="Gaya berikutnya"
+            className="p-2 rounded border border-[#8C6D3B] text-[#EFE6D5] disabled:opacity-40"
+          >
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
+
+      <div
+        ref={mobileRailRef}
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2"
+      >
+        {CRAFT_RITUALS.map((ritual) => {
+          const matched = resolveService(layananList, ritual.matchKeyword);
+          const harga = matched?.harga ?? ritual.defaultPrice;
+          return (
+            <article
+              key={ritual.index}
+              className="snap-start w-[82vw] max-w-[320px] shrink-0 bg-[#EFE6D5] text-[#1A1815] border border-[#C59B5F] rounded p-5 flex flex-col justify-between"
+            >
+              <div className="space-y-3">
+                <p className="font-ledger text-xs text-[#8C6D3B]">
+                  {ritual.index} · {ritual.category}
+                </p>
+                <h3 className="font-display text-lg font-bold text-[#1A1815]">
+                  {ritual.title}
+                </h3>
+                <p className="text-xs text-[#3A332B] leading-relaxed">{ritual.technique}</p>
+              </div>
+
+              <div className="mt-5 pt-3 border-t border-[#8C6D3B]/30 space-y-3">
+                <div className="flex items-center justify-between text-xs font-ledger">
+                  <span className="text-[#5C4E3D]">{ritual.barberName}</span>
+                  <span className="font-bold text-[#1A1815] tabular-nums">{formatRupiah(harga)}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onPickRitual(matched?.id_layanan ?? null, ritual.barberId)}
+                  className="w-full py-2 px-3 bg-[#141413] text-[#EFE6D5] rounded text-xs font-bold uppercase tracking-wider whitespace-nowrap"
+                >
+                  Pilih Gaya Ini
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export const HeritageShowcaseSection: React.FC<HeritageShowcaseSectionProps> = ({
+  layananList,
+  onPickRitual,
+}) => {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  return (
+    <section
+      id="galeri-gaya"
+      aria-labelledby="heritage-showcase-heading"
+      className="scroll-mt-24 pt-4"
+    >
+      {isDesktop ? (
+        <DesktopShowcase layananList={layananList} onPickRitual={onPickRitual} />
+      ) : (
+        <MobileShowcase layananList={layananList} onPickRitual={onPickRitual} />
+      )}
     </section>
   );
 };

@@ -16,6 +16,7 @@ types.setTypeParser(1082, (val: string) => val);
 
 let pool: Pool | null = null;
 let initPromise: Promise<void> | null = null;
+let lastEnsuredSlotKey = '';
 
 export function getPostgresConnectionString(): string | undefined {
   return (
@@ -305,40 +306,39 @@ async function ensureSchemaAndSeed(): Promise<void> {
   await initPromise;
 }
 
-async function ensurePgTodaySlots(): Promise<void> {
+async function ensurePgTodaySlots(force = false): Promise<void> {
   await ensureSchemaAndSeed();
-  const db = getPool();
   const today = getLocalDateOffset(0);
   const tomorrow = getLocalDateOffset(1);
-  const defaultSlots = [
-    ['09:00', '10:00'],
-    ['10:00', '11:00'],
-    ['11:00', '12:00'],
-    ['13:00', '14:00'],
-    ['14:00', '15:00'],
-    ['15:00', '16:00'],
-    ['16:00', '17:00'],
-  ];
-
-  const barbersRes = await db.query<{ id_barber: number }>('SELECT id_barber FROM barber ORDER BY id_barber');
-  for (const tgl of [today, tomorrow]) {
-    for (const b of barbersRes.rows) {
-      const existing = await db.query<{ cnt: string }>(
-        'SELECT COUNT(*)::text AS cnt FROM jadwal_barber WHERE id_barber = $1 AND tanggal = $2',
-        [b.id_barber, tgl]
-      );
-      if (Number(existing.rows[0]?.cnt ?? '0') === 0) {
-        for (const [jam_mulai, jam_selesai] of defaultSlots) {
-          await db.query(
-            `INSERT INTO jadwal_barber (id_barber, tanggal, jam_mulai, jam_selesai, status)
-             VALUES ($1, $2, $3, $4, 'Tersedia')
-             ON CONFLICT (id_barber, tanggal, jam_mulai) DO NOTHING`,
-            [b.id_barber, tgl, jam_mulai, jam_selesai]
-          );
-        }
-      }
-    }
+  const cacheKey = `${today}|${tomorrow}`;
+  if (!force && lastEnsuredSlotKey === cacheKey) {
+    return;
   }
+
+  const db = getPool();
+  await db.query(
+    `INSERT INTO jadwal_barber (id_barber, tanggal, jam_mulai, jam_selesai, status)
+     SELECT b.id_barber, d.tanggal::date, s.jam_mulai::time, s.jam_selesai::time, 'Tersedia'
+     FROM barber b
+     CROSS JOIN (VALUES ($1), ($2)) AS d(tanggal)
+     CROSS JOIN (VALUES
+       ('09:00', '10:00'),
+       ('10:00', '11:00'),
+       ('11:00', '12:00'),
+       ('13:00', '14:00'),
+       ('14:00', '15:00'),
+       ('15:00', '16:00'),
+       ('16:00', '17:00')
+     ) AS s(jam_mulai, jam_selesai)
+     WHERE NOT EXISTS (
+       SELECT 1 FROM jadwal_barber j
+       WHERE j.id_barber = b.id_barber AND j.tanggal = d.tanggal::date
+     )
+     ON CONFLICT (id_barber, tanggal, jam_mulai) DO NOTHING`,
+    [today, tomorrow]
+  );
+
+  lastEnsuredSlotKey = cacheKey;
 }
 
 async function fetchEnrichedBarbers() {
@@ -569,11 +569,12 @@ export async function pgGetBootstrap() {
 }
 
 export async function pgHandleAjax(action: string, payload: Record<string, unknown>) {
-  await ensurePgTodaySlots();
+  await ensureSchemaAndSeed();
   const db = getPool();
 
   switch (action) {
     case 'cek_jadwal': {
+      await ensurePgTodaySlots();
       const idBarber = Number(payload.id_barber ?? 0);
       const tanggal = String(payload.tanggal ?? getLocalDateOffset(0));
       if (!idBarber) {
@@ -1179,7 +1180,7 @@ export async function pgHandleAjax(action: string, payload: Record<string, unkno
       } finally {
         client.release();
       }
-      await ensurePgTodaySlots();
+      await ensurePgTodaySlots(true);
       return {
         status: 200,
         body: {

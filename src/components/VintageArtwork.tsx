@@ -26,7 +26,7 @@ export const HeroBarberMedallion: React.FC<HeroBarberMedallionProps> = ({
   <div className="relative w-72 h-72 sm:w-88 sm:h-88 mx-auto flex items-center justify-center">
     <svg
       viewBox="0 0 340 340"
-      className="w-full h-full drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)]"
+      className="w-full h-full"
       role="img"
       aria-label="Ilustrasi emblem barbershop klasik dengan tiang barber, gunting, dan pisau cukur"
     >

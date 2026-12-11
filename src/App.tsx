@@ -81,12 +81,14 @@ export default function App() {
   }, [fetchBootstrap]);
 
   const scrollToSection = (sectionId: string) => {
-    setTimeout(() => {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 60);
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   const handleNavigateScreen = (nextScreen: AppScreen, sectionId?: string) => {
@@ -289,14 +291,12 @@ export default function App() {
             </button>
           </div>
         ) : (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={screen}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            >
+          <motion.div
+            key={screen}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.12, ease: 'easeOut' }}
+          >
               {screen === 'pelanggan' && user?.role === 'pelanggan' ? (
                 <CustomerDashboard
                   user={user}
@@ -368,8 +368,7 @@ export default function App() {
                   />
                 </div>
               )}
-            </motion.div>
-          </AnimatePresence>
+          </motion.div>
         )}
       </main>
 

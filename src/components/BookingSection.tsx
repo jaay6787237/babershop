@@ -58,7 +58,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     if (startVal === endVal) return;
 
     let rafId = 0;
-    const duration = 340;
+    const duration = 160;
     const startTime = performance.now();
 
     const animate = (now: number) => {
@@ -100,10 +100,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         }
       } finally {
         if (active) {
-          // Small deliberate settle so skeleton shimmer is smooth and never flickers
-          setTimeout(() => {
-            if (active) setLoadingSlots(false);
-          }, 180);
+          setLoadingSlots(false);
         }
       }
     };
